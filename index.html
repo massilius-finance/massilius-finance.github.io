@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Massilius — espace membres</title>
+  <link rel="stylesheet" href="style.css?v=9">
+</head>
+<body>
+  <header class="banner">
+    <div class="banner-blur"></div>
+    <div class="banner-photo" role="img" aria-label="Tony Montana"></div>
+    <div class="banner-in">
+      <div>
+        <h1>Massilius</h1>
+        <p class="sub">Agent Farm d'Airdrops <em>by Massilius Finance</em></p>
+        <p class="meta" id="meta">Espace privé de la communauté</p>
+      </div>
+      <div class="banner-right">
+        <nav class="tabs" id="tabs" hidden>
+          <a href="#jour">Ordre du jour</a><a href="#airdrops">Airdrops</a><a href="#faucets">Faucets</a><a href="#wallets">Wallets</a><a href="#arnaques">Arnaques</a>
+        </nav>
+        <div id="who" class="who" hidden>
+          <img id="who-avatar" alt="">
+          <span id="who-name"></span>
+          <button id="logout" class="btn ghost">Déconnexion</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap" id="gate">
+    <section id="v-setup" class="panel" hidden>
+      <h2>Configuration à faire</h2>
+      <p>Le site n'est pas encore relié à sa base de données. Remplis <code>config.js</code>.</p>
+    </section>
+
+    <section id="v-login" class="panel center" hidden>
+      <h2>Réservé aux membres</h2>
+      <p>Connecte-toi avec ton compte Discord. L'accès est ouvert uniquement aux membres du serveur Massilius.</p>
+      <button id="login" class="btn discord"><span class="dlogo"></span>Se connecter avec Discord</button>
+      <p class="mut small">Massilius lit seulement ton pseudo, ton avatar et ton appartenance au serveur.
+        Il ne lit pas tes messages et ne poste rien en ton nom.</p>
+    </section>
+
+    <section id="v-check" class="panel center" hidden>
+      <h2>Vérification…</h2>
+      <p>On vérifie que tu fais bien partie du serveur Discord.</p>
+    </section>
+
+    <section id="v-denied" class="panel center" hidden>
+      <h2>Accès refusé</h2>
+      <p>Ton compte Discord n'est pas membre du serveur Massilius (ou la vérification a plus de 7 jours).</p>
+      <p><a id="invite" class="btn" target="_blank" rel="noopener" hidden>Rejoindre le Discord</a>
+         <button id="retry" class="btn ghost">Re-vérifier</button></p>
+    </section>
+
+    <section id="v-error" class="panel" hidden>
+      <h2>Oups</h2>
+      <p id="err"></p>
+      <button id="err-retry" class="btn ghost">Réessayer</button>
+    </section>
+  </div>
+
+  <!-- ===================== Espace membre ===================== -->
+  <div class="layout" id="v-app" hidden>
+    <main>
+      <section id="jour">
+        <h2><span class="num">I</span> Ordre du jour <span class="aside" id="jour-aside"></span></h2>
+        <div class="grid todo" id="tasks"></div>
+        <p class="mut" id="tasks-empty" hidden>Rien pour l'instant : le prochain scan remplira ta liste.</p>
+      </section>
+
+      <section id="airdrops">
+        <h2><span class="num">II</span> Airdrops &amp; quêtes</h2>
+        <div class="bar">
+          <input id="q" placeholder="Rechercher un projet, une chaîne…">
+          <select id="f">
+            <option value="free">100 % gratuit</option><option value="catch">Gratuit avec condition</option>
+            <option value="paid">Payant</option><option value="joined">Mes suivis</option><option value="all">Tout</option>
+          </select>
+          <select id="sort">
+            <option value="score">Trier : note</option><option value="pot">Trier : potentiel</option><option value="name">Trier : nom</option>
+          </select>
+          <label class="chk"><input type="checkbox" id="hide-ignored" checked> Masquer les ignorés</label>
+          <span id="count" class="mut"></span>
+        </div>
+        <div class="grid" id="opps"></div>
+      </section>
+
+      <section id="faucets">
+        <h2><span class="num">III</span> Faucets &amp; sites qui paient</h2>
+        <p class="mut" id="fau-src"></p>
+        <div class="grid" id="fau"></div>
+      </section>
+      <section id="wallets">
+        <h2><span class="num">IV</span> Mes wallets <span class="aside">lecture seule · aucune transaction pour te connecter</span></h2>
+        <div class="wall">
+          <div class="box wbox">
+            <h4>Lier un wallet</h4>
+            <p class="mut">Tu signes un simple message texte : c'est gratuit, sans frais de gas, et ça n'autorise aucune dépense.
+              Massilius lit ensuite tes soldes publics.</p>
+            <div id="w-providers" class="wprov"></div>
+            <p class="mut" id="w-none" hidden>Aucun wallet détecté dans ce navigateur (MetaMask, Rabby, Phantom…).</p>
+          </div>
+          <div class="box wbox">
+            <h4>Valeur de mes wallets <small id="w-upd"></small></h4>
+            <div class="wtotal"><b id="w-usdt">—</b><span>USDT</span><b id="w-btc" class="sm">—</b><span>BTC</span></div>
+            <div id="w-delta" class="mut"></div>
+            <svg id="w-chart" class="wchart" viewBox="0 0 400 110" preserveAspectRatio="none"></svg>
+            <p class="mut small">Un relevé par jour quand tu ouvres le site. Compté : ETH, BNB, POL, SOL et les stablecoins USDC / USDT
+              sur Ethereum, Base, Arbitrum, Optimism, BNB Chain, Polygon et Solana.</p>
+          </div>
+        </div>
+        <div class="grid" id="w-list"></div>
+      </section>
+
+      <section id="soutenir">
+        <h2><span class="num">V</span> Soutenir Massilius <span class="aside">100 % facultatif</span></h2>
+        <div class="box donate">
+          <p>Massilius est gratuit et sans but lucratif. Si tu veux participer aux frais, tu peux faire un don.
+            C'est toi qui choisis le montant et qui valides dans ton wallet : rien n'est automatique.</p>
+          <div id="d-body"></div>
+        </div>
+      </section>
+
+      <section id="arnaques">
+        <h2><span class="num">VI</span> Arnaques signalées <span class="aside" id="r-count"></span></h2>
+        <div class="box admin" id="r-admin" hidden>
+          <h4>Admin — signalements à traiter <small id="r-admin-count"></small></h4>
+          <p class="mut small">Visible seulement par toi. Rien n'est publié sans ta confirmation.</p>
+          <div class="grid" id="r-admin-list"></div>
+        </div>
+        <div class="row-ctl"><input id="r-q" placeholder="Chercher un site, un projet…"></div>
+        <div class="grid" id="r-list"></div>
+        <div class="wall">
+          <div class="box">
+            <h4>Signaler une arnaque</h4>
+            <p class="mut">Faux site de claim, token piège, compte qui usurpe un projet… Ton signalement est vérifié avant d'être
+              publié, et ton pseudo n'est jamais affiché.</p>
+            <form id="r-form" class="rform">
+              <input id="r-target" maxlength="200" placeholder="Site, projet ou compte (ex. claim-grass.xyz)" required>
+              <select id="r-kind">
+                <option value="site">Site web</option><option value="token">Token / contrat</option>
+                <option value="discord">Serveur Discord</option><option value="x">Compte X</option>
+                <option value="telegram">Telegram</option><option value="autre">Autre</option>
+              </select>
+              <textarea id="r-reason" maxlength="1000" rows="3" placeholder="Que s'est-il passé ? (10 caractères minimum)" required></textarea>
+              <input id="r-evidence" maxlength="300" placeholder="Lien vers une preuve (facultatif, https://…)">
+              <button class="btn pink" type="submit">Envoyer le signalement</button>
+            </form>
+          </div>
+          <div class="box" id="r-mine-box" hidden>
+            <h4>Mes signalements</h4>
+            <ul class="rmine" id="r-mine"></ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside>
+      <div class="box">
+        <h4>Cours en direct <small id="src"></small></h4>
+        <div class="price"><span class="coin btc">B</span><span class="nm">Bitcoin<small>BTC</small></span>
+          <span class="val"><b id="p-btc">—</b><span class="chg" id="c-btc"></span></span></div>
+        <div class="price"><span class="coin eth">E</span><span class="nm">Ethereum<small>ETH</small></span>
+          <span class="val"><b id="p-eth">—</b><span class="chg" id="c-eth"></span></span></div>
+        <div class="price"><span class="coin sol">S</span><span class="nm">Solana<small>SOL</small></span>
+          <span class="val"><b id="p-sol">—</b><span class="chg" id="c-sol"></span></span></div>
+      </div>
+
+      <div class="box money">
+        <h4>Argent gagné <small>valeur actuelle</small></h4>
+        <div class="big"><div><b id="g-usdt">0,00</b><span>USDT</span></div><div><b id="g-btc">0.00000000</b><span>BTC</span></div></div>
+        <div class="mut" id="g-unk"></div>
+        <ul id="g-list"></ul>
+        <form id="g-form" class="gform" autocomplete="off">
+          <input id="g-amount" placeholder="Montant" inputmode="decimal" required>
+          <input id="g-cur" placeholder="Devise (BTC, SATS…)" maxlength="12" required>
+          <input id="g-source" placeholder="Source (cointiply…)" maxlength="80">
+          <input id="g-usd" placeholder="Valeur $ (si token inconnu)" inputmode="decimal">
+          <button class="btn" type="submit">Noter le gain</button>
+        </form>
+      </div>
+
+      <div class="box">
+        <h4>Mes chiffres</h4>
+        <div class="kpis">
+          <div class="kpi"><b id="k-free">0</b><small>airdrops gratuits</small></div>
+          <div class="kpi"><b id="k-hi">0</b><small>score ≥ 60</small></div>
+          <div class="kpi"><b id="k-fau">0</b><small>faucets qui paient</small></div>
+          <div class="kpi"><b id="k-joined">0</b><small>suivis</small></div>
+          <div class="kpi"><b id="k-min">0</b><small>min aujourd'hui</small></div>
+          <div class="kpi hot"><b id="k-streak">0</b><small>jours d'affilée</small></div>
+        </div>
+      </div>
+
+      <div class="tip"><b>Règle de la maison</b><span id="tip"></span></div>
+
+      <div class="box" id="alerts-box" hidden><h4>Échéances</h4><div id="alerts"></div></div>
+
+      <div class="box">
+        <h4>Mes réglages</h4>
+        <form id="s-form" class="sform">
+          <label>Temps par jour <span><input id="s-min" type="number" min="5" max="240" step="5"> min</span></label>
+          <label>Note minimale des découvertes <span><input id="s-score" type="number" min="0" max="100" step="5"></span></label>
+          <button class="btn" type="submit">Enregistrer</button> <span class="mut" id="s-ok"></span>
+        </form>
+      </div>
+    </aside>
+
+    <footer><span class="seal">Massilius Finance</span>Espace privé de la communauté. Massilius ne clique rien à ta place
+      et ne garantit aucun gain. Les notes de potentiel viennent de 99airdrops.com : vérifie toujours sur le site officiel.
+      Faucets : FreeCrypto.world (CC BY 4.0). Cours : CoinGecko (secours Binance).</footer>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="config.js?v=5"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js?v=6"></script>
+</body>
+</html>
