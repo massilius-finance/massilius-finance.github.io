@@ -39,6 +39,8 @@ nav.tabs a:hover{border-color:var(--gold);color:var(--gold-hi)}
 .who{display:flex;align-items:center;gap:12px;padding:6px 8px 6px 6px;background:rgba(11,9,7,.7);border:1px solid var(--line);backdrop-filter:blur(6px)}
 .who img{width:34px;height:34px;border-radius:50%;border:1px solid var(--gold-lo)}
 .who span{font:600 14px var(--serif);letter-spacing:.06em}
+.online{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;background:rgba(11,9,7,.7);border:1px solid var(--line);color:var(--ink);font:600 13px var(--serif)!important;letter-spacing:.04em}
+.online b{color:var(--gold-hi)}
 
 /* ---------- Écrans d'accès ---------- */
 .wrap{max-width:1320px;margin:0 auto;padding:20px 40px 70px}

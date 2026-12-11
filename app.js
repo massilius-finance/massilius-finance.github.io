@@ -76,6 +76,7 @@
       await loadReports();
       show("v-app");
       prices();
+      presence(session.user.id);
     } catch (e) { fail(e.message || String(e)); }
   }
 
@@ -86,6 +87,29 @@
     entered = session.user.id;
     setTimeout(() => enter(session), 0);
   });
+
+  // =====================================================================
+  //  « En ligne en ce moment » : nombre de membres avec le site ouvert.
+  //  Chaque membre s'annonce sur un canal temps réel ; le compteur
+  //  n'est affiché qu'à l'admin. On ne diffuse qu'un battement anonyme,
+  //  dédoublonné par compte (plusieurs onglets = 1 personne).
+  // =====================================================================
+  let onlineChan = null;
+  function presence(uid) {
+    if (onlineChan) return;
+    onlineChan = sb.channel("online", { config: { presence: { key: uid } } });
+    const refresh = () => {
+      if (!R.admin) return;
+      const n = Object.keys(onlineChan.presenceState()).length;
+      $("online").hidden = false;
+      $("online-n").textContent = n;
+    };
+    onlineChan.on("presence", { event: "sync" }, refresh)
+      .on("presence", { event: "join" }, refresh)
+      .on("presence", { event: "leave" }, refresh)
+      .subscribe((status) => { if (status === "SUBSCRIBED") onlineChan.track({ at: Date.now() }); });
+    addEventListener("beforeunload", () => { try { onlineChan.untrack(); } catch (_) {} });
+  }
 
   // =====================================================================
   //  Tableau de bord perso
