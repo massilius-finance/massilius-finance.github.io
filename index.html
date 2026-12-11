@@ -218,7 +218,10 @@
   <div id="toast" class="toast" hidden></div>
 
   <script src="config.js?v=5"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=6"></script>
+  <!-- Version figée + empreinte (SRI) : si le fichier du CDN est modifié, le navigateur refuse de l'exécuter. -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"
+          integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV"
+          crossorigin="anonymous"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>

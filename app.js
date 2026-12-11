@@ -486,10 +486,21 @@
     for (const c of str) { if (c === "1") out.unshift(0); else break; } while (out.length < 32) out.unshift(0); return new Uint8Array(out); };
   const b58enc = (b) => { let n = 0n; for (const x of b) n = n * 256n + BigInt(x); let str = "";
     while (n > 0n) { str = B58[Number(n % 58n)] + str; n /= 58n; } for (const x of b) { if (x === 0) str = "1" + str; else break; } return str; };
-  let ed = null;
+  // Le point (32 octets) est-il sur la courbe ed25519 ? Calcul local, sans bibliothèque externe :
+  // x² = (y² - 1) / (d·y² + 1) doit avoir une racine carrée modulo p (critère d'Euler).
+  const ED_P = 2n ** 255n - 19n;
+  const modPow = (b, e) => { let r = 1n; b %= ED_P; while (e > 0n) { if (e & 1n) r = r * b % ED_P; b = b * b % ED_P; e >>= 1n; } return r; };
+  const ED_D = (ED_P - 121665n) * modPow(121666n, ED_P - 2n) % ED_P;
+  function onCurve(b) {
+    let y = 0n;
+    for (let i = 31; i >= 0; i--) y = (y << 8n) + BigInt(i === 31 ? b[i] & 0x7f : b[i]);
+    if (y >= ED_P) return false;
+    const y2 = y * y % ED_P, u = (y2 - 1n + ED_P) % ED_P, v = (ED_D * y2 + 1n) % ED_P;
+    const x2 = u * modPow(v, ED_P - 2n) % ED_P;
+    if (x2 === 0n) return (b[31] & 0x80) === 0;
+    return modPow(x2, (ED_P - 1n) / 2n) === 1n;
+  }
   async function ataOf(owner, mint) {
-    ed = ed || (await import("https://esm.sh/@noble/curves@1.6.0/ed25519")).ed25519;
-    const onCurve = (b) => { try { ed.ExtendedPoint.fromHex(b); return true; } catch { return false; } };
     const TOKEN = b58dec("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"), ATA = b58dec("ATokenGPvbdKxjYZDzt3yvmJ8MBo1Kc4tM8ZQvS3d4NG");
     const tail = new TextEncoder().encode("ProgramDerivedAddress");
     for (let bump = 255; bump >= 0; bump--) {
