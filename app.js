@@ -694,8 +694,22 @@
     if (R.admin) {
       const a = await sb.rpc("admin_reports");
       R.all = a.error ? [] : a.data;
+      adminStats();
     }
     renderReports(); renderTasks(); renderOpps(); renderFaucets();
+  }
+
+  // Chiffres de la communauté (totaux, admin uniquement). Silencieux si la
+  // fonction admin_stats() n'est pas encore créée côté Supabase.
+  async function adminStats() {
+    const { data, error } = await sb.rpc("admin_stats");
+    const s = Array.isArray(data) ? data[0] : data;
+    if (error || !s) return;
+    $("admin-box").hidden = false;
+    $("a-members").textContent = s.members;
+    $("a-week").textContent = s.online_week;
+    $("a-today").textContent = s.active_today;
+    $("a-farming").textContent = s.farming;
   }
 
   function reportCard(r) {
