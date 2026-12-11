@@ -99,7 +99,7 @@
     if (onlineChan) return;
     onlineChan = sb.channel("online", { config: { presence: { key: uid } } });
     const refresh = () => {
-      if (!R.admin) return;
+      // Visible par tous les membres : c'est juste un nombre, rien de personnel.
       const n = Object.keys(onlineChan.presenceState()).length;
       $("online").hidden = false;
       $("online-n").textContent = n;
